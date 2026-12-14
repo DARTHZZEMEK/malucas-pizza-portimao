@@ -29,6 +29,29 @@ export const BUSINESS = {
   payments: ['MB Way', 'Multibanco', 'Dinheiro'],
   paymentSummary: 'MB Way · Multibanco · Dinheiro',
   deliveryFeeNote: 'IVA incluído à taxa legal em vigor. Taxa e tempo de entrega confirmados no WhatsApp consoante a zona em Portimão.',
+  highlights: [
+    'Pizzas M (8,90 €) e G (12,90 €) com extras (+1,00 €)',
+    'Salgadas, Doces (Nutella, Oreo, Banoffee) e Pão de Alho Recheado',
+    'Encomendas diretas no WhatsApp — zero comissões de apps',
+  ],
+  tutorialTitle: "Como funciona a ementa da MaLuca's Pizza",
+  tutorialSteps: [
+    {
+      iconName: 'Utensils',
+      title: '1. Escolha os seus pratos',
+      text: 'Navegue pelas Pizzas Salgadas, Doces, Entradas e Bebidas, escolha o tamanho (M ou G) e os extras favoritos.',
+    },
+    {
+      iconName: 'ShoppingBag',
+      title: '2. Selecione Take-away ou Delivery',
+      text: 'Indique se prefere recolher na loja ou receber em casa em Portimão e escolha o método de pagamento (MB Way, Multibanco ou Dinheiro).',
+    },
+    {
+      iconName: 'MessageCircle',
+      title: '3. Encomenda pronta no WhatsApp',
+      text: 'O pedido chega estruturado diretamente no WhatsApp oficial da MaLuca’s Pizza — sem comissões e sem confusão.',
+    },
+  ],
 }
 
 const PIZZA_SIZE_OPTION = {

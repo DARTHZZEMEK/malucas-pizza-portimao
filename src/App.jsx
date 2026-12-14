@@ -557,7 +557,7 @@ export default function App() {
             </p>
             <p className="font-display mt-1.5 text-lg font-semibold">{BUSINESS.name}</p>
             <ul className="mt-2 space-y-1.5 text-xs text-(--c-muted)">
-              {BUSINESS.highlights.map((h) => (
+              {(BUSINESS.highlights || []).map((h) => (
                 <li key={h} className="flex items-start gap-1.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-(--c-accent)" aria-hidden="true" />
                   <span>{h}</span>
