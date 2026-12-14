@@ -20,11 +20,11 @@ export const BUSINESS = {
   logoImage: '/images/logo.jpg',
   searchPlaceholder: 'Pesquisar pizza, catupiry, pão de alho, bebidas...',
   emptySearchHint: 'Experimente procurar por MaLucas, Pepperoni, Frango, Nutella ou Super Bock.',
-  primaryCta: { label: 'Pizzas Salgadas', categoryId: 'salgadas' },
-  secondaryCta: { label: 'Pizzas Doces', categoryId: 'doces' },
+  primaryCta: { label: 'Pizzas Salgadas', categoryId: 'salgadas', i18n: { en: 'Savory Pizzas', es: 'Pizzas Saladas' } },
+  secondaryCta: { label: 'Pizzas Doces', categoryId: 'doces', i18n: { en: 'Sweet Pizzas', es: 'Pizzas Dulces' } },
   orderTypes: [
-    { id: 'retirada', label: 'Take-away (Recolha)' },
-    { id: 'delivery', label: 'Delivery (Entrega)' },
+    { id: 'retirada', label: 'Take-away (Recolha)', i18n: { en: 'Take-away (Pickup)', es: 'Recogida en tienda' } },
+    { id: 'delivery', label: 'Delivery (Entrega)', i18n: { en: 'Home Delivery', es: 'Entrega a domicilio' } },
   ],
   payments: ['MB Way', 'Multibanco', 'Dinheiro'],
   paymentSummary: 'MB Way · Multibanco · Dinheiro',
@@ -103,10 +103,10 @@ const SWEET_EXTRAS_OPTION = {
 }
 
 export const CATEGORIES = [
-  { id: 'salgadas', name: 'Pizzas Salgadas' },
-  { id: 'doces', name: 'Pizzas Doces' },
-  { id: 'entradas', name: 'Entradas' },
-  { id: 'bebidas', name: 'Bebidas' },
+  { id: 'salgadas', name: 'Pizzas Salgadas', i18n: { en: 'Savory Pizzas', es: 'Pizzas Saladas' } },
+  { id: 'doces', name: 'Pizzas Doces', i18n: { en: 'Sweet Pizzas', es: 'Pizzas Dulces' } },
+  { id: 'entradas', name: 'Entradas', i18n: { en: 'Starters', es: 'Entrantes' } },
+  { id: 'bebidas', name: 'Bebidas', i18n: { en: 'Drinks', es: 'Bebidas' } },
 ]
 
 export const CROSS_SELL_DRINK_IDS = ['refri-15l', 'refri-33cl', 'super-bock', 'agua-50cl']

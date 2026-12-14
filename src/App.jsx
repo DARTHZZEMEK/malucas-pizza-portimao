@@ -42,6 +42,125 @@ import {
 } from './data.js'
 
 const CART_STORAGE_KEY = BUSINESS.storageKey || 'cardapio_cart_v1'
+const LANG_STORAGE_KEY = 'menu_lang_v1'
+
+const UI_I18N = {
+  pt: {
+    demoFull: 'Como funciona (Demo)',
+    demoShort: 'Demo',
+    qrBtn: 'QR Code',
+    openNow: 'Aberto agora',
+    closedNow: 'Fechado',
+    searchPlaceholder: 'Pesquisar na ementa...',
+    bestsellers: 'Campeões de pedidos',
+    featuredTitle: 'Destaques da Casa',
+    inCart: 'no pedido',
+    orderBtn: 'Pedir',
+    chooseBtn: 'Escolher',
+    addBtn: 'Adicionar',
+    emptySearch: 'Nenhum artigo encontrado para',
+    aboutTitle: 'Sobre a casa',
+    addressTitle: 'Morada & Horário',
+    yourOrder: 'O seu pedido',
+    emptyCart: 'O seu pedido está vazio',
+    emptyCartHint: 'Adicione pratos ou bebidas para fazer a sua encomenda.',
+    orderType: 'Modalidade',
+    namePlaceholder: 'O seu nome *',
+    addressPlaceholder: 'Morada completa (rua, nº, código postal) *',
+    payment: 'Pagamento',
+    notesPlaceholder: 'Observações gerais (opcional)',
+    fillTest: 'Modo demo: preencher teste',
+    clearCart: 'Limpar pedido',
+    sendWa: 'Enviar pedido pelo WhatsApp',
+    viewOrder: 'Ver pedido',
+    item: 'item',
+    items: 'itens',
+    obsLabel: 'Observação (opcional)',
+    obsPlaceholder: 'Ex.: Sem cebola, massa bem passada...',
+    addedToast: 'Adicionado:',
+  },
+  en: {
+    demoFull: 'How it works (Demo)',
+    demoShort: 'Demo',
+    qrBtn: 'QR Code',
+    openNow: 'Open now',
+    closedNow: 'Closed',
+    searchPlaceholder: 'Search menu...',
+    bestsellers: 'Customer favorites',
+    featuredTitle: 'House Highlights',
+    inCart: 'in order',
+    orderBtn: 'Order',
+    chooseBtn: 'Select',
+    addBtn: 'Add',
+    emptySearch: 'No items found for',
+    aboutTitle: 'About us',
+    addressTitle: 'Address & Hours',
+    yourOrder: 'Your order',
+    emptyCart: 'Your order is empty',
+    emptyCartHint: 'Add dishes or drinks to start your order.',
+    orderType: 'Order type',
+    namePlaceholder: 'Your name *',
+    addressPlaceholder: 'Full delivery address (street, number, postcode) *',
+    payment: 'Payment',
+    notesPlaceholder: 'General notes (optional)',
+    fillTest: 'Demo mode: fill test data',
+    clearCart: 'Clear order',
+    sendWa: 'Send order via WhatsApp',
+    viewOrder: 'View order',
+    item: 'item',
+    items: 'items',
+    obsLabel: 'Notes (optional)',
+    obsPlaceholder: 'E.g.: No onions, well done...',
+    addedToast: 'Added:',
+  },
+  es: {
+    demoFull: 'Cómo funciona (Demo)',
+    demoShort: 'Demo',
+    qrBtn: 'Código QR',
+    openNow: 'Abierto ahora',
+    closedNow: 'Cerrado',
+    searchPlaceholder: 'Buscar en la carta...',
+    bestsellers: 'Los más pedidos',
+    featuredTitle: 'Destacados de la Casa',
+    inCart: 'en el pedido',
+    orderBtn: 'Pedir',
+    chooseBtn: 'Elegir',
+    addBtn: 'Añadir',
+    emptySearch: 'No se encontraron platos para',
+    aboutTitle: 'Sobre la casa',
+    addressTitle: 'Dirección y Horario',
+    yourOrder: 'Tu pedido',
+    emptyCart: 'Tu pedido está vacío',
+    emptyCartHint: 'Añade platos o bebidas para hacer tu pedido.',
+    orderType: 'Modalidad',
+    namePlaceholder: 'Tu nombre *',
+    addressPlaceholder: 'Dirección completa (calle, nº, código postal) *',
+    payment: 'Pago',
+    notesPlaceholder: 'Observaciones generales (opcional)',
+    fillTest: 'Modo demo: rellenar prueba',
+    clearCart: 'Vaciar pedido',
+    sendWa: 'Enviar pedido por WhatsApp',
+    viewOrder: 'Ver pedido',
+    item: 'artículo',
+    items: 'artículos',
+    obsLabel: 'Observaciones (opcional)',
+    obsPlaceholder: 'Ej.: Sin cebolla, bien hecho...',
+    addedToast: 'Añadido:',
+  },
+}
+
+function getInitialLang() {
+  if (typeof window === 'undefined') return 'pt'
+  try {
+    const p = new URLSearchParams(window.location.search).get('lang')?.toLowerCase()
+    if (p === 'en' || p === 'es' || p === 'pt') return p
+    const saved = localStorage.getItem(LANG_STORAGE_KEY)
+    if (saved === 'en' || saved === 'es' || saved === 'pt') return saved
+  } catch {
+    // ignore storage errors
+  }
+  return 'pt'
+}
 
 function loadSavedCart() {
   try {
@@ -65,6 +184,21 @@ function getInitialTableFromUrl() {
 }
 
 export default function App() {
+  const [lang, setLangState] = useState(getInitialLang)
+  const ui = UI_I18N[lang] || UI_I18N.pt
+  const setLang = (next) => {
+    setLangState(next)
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, next)
+      const url = new URL(window.location.href)
+      if (next === 'pt') url.searchParams.delete('lang')
+      else url.searchParams.set('lang', next)
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+      document.documentElement.lang = next === 'pt' ? 'pt-PT' : next
+    } catch {
+      // ignore
+    }
+  }
   const initialTable = useMemo(() => getInitialTableFromUrl(), [])
   const [query, setQuery] = useState('')
   const [activeCat, setActiveCat] = useState(CATEGORIES[0].id)
@@ -220,24 +354,46 @@ export default function App() {
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div
+              role="group"
+              aria-label="Language"
+              className="inline-flex items-center rounded-full border border-(--c-border) bg-(--c-surface) p-0.5"
+            >
+              {['pt', 'en', 'es'].map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={lang === code}
+                  className={`min-h-7 rounded-full px-2 text-[11px] font-bold uppercase transition-colors ${
+                    lang === code
+                      ? 'bg-(--c-accent) text-(--c-accent-text)'
+                      : 'text-(--c-muted) hover:text-(--c-text)'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
               onClick={() => setTutorialOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-(--c-gold)/40 bg-(--c-gold)/10 px-3 py-1 font-semibold text-(--c-gold) transition-colors hover:border-(--c-gold) hover:bg-(--c-gold)/20"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-(--c-gold)/40 bg-(--c-gold)/10 px-2.5 py-1 font-semibold text-(--c-gold) transition-colors hover:border-(--c-gold) hover:bg-(--c-gold)/20 sm:px-3"
             >
               <Compass className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Como funciona (Demo)</span>
-              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">{ui.demoFull}</span>
+              <span className="sm:hidden">{ui.demoShort}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-(--c-border) bg-(--c-surface) px-3 py-1 font-semibold text-(--c-text) transition-colors hover:border-(--c-accent)"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-(--c-border) bg-(--c-surface) px-2.5 py-1 font-semibold text-(--c-text) transition-colors hover:border-(--c-accent) sm:px-3"
             >
               <QrCode className="size-3.5 text-(--c-accent)" aria-hidden="true" />
-              <span>QR da mesa</span>
+              <span className="hidden sm:inline">{ui.qrBtn}</span>
             </button>
           </div>
         </div>
@@ -260,7 +416,7 @@ export default function App() {
                 className={`size-2 rounded-full ${open ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400'}`}
                 aria-hidden="true"
               />
-              {open ? (BUSINESS.openLabel || 'Aberto agora') : (BUSINESS.closedLabel || 'Fechado')} · {BUSINESS.hoursText}
+              {open ? (lang === 'pt' ? (BUSINESS.openLabel || ui.openNow) : ui.openNow) : (lang === 'pt' ? (BUSINESS.closedLabel || ui.closedNow) : ui.closedNow)} · {BUSINESS.hoursText}
             </span>
             <a
               href={BUSINESS.mapsUrl}
@@ -287,14 +443,14 @@ export default function App() {
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-(--c-accent) px-4 text-xs font-bold text-(--c-accent-text) shadow-lg transition-colors hover:bg-(--c-accent-hover) sm:px-5 sm:text-sm"
             >
               <Flame className="size-4" aria-hidden="true" />
-              {BUSINESS.primaryCta?.label || CATEGORIES[0].name}
+              {BUSINESS.primaryCta?.i18n?.[lang] || BUSINESS.primaryCta?.label || CATEGORIES[0].name}
             </button>
             <button
               type="button"
               onClick={() => goCategory(BUSINESS.secondaryCta?.categoryId || CATEGORIES[Math.min(1, CATEGORIES.length - 1)].id)}
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-(--c-surface)/85 px-4 text-xs font-semibold text-(--c-text) backdrop-blur-sm transition-colors hover:border-(--c-gold) sm:px-5 sm:text-sm"
             >
-              {BUSINESS.secondaryCta?.label || CATEGORIES[Math.min(1, CATEGORIES.length - 1)].name}
+              {BUSINESS.secondaryCta?.i18n?.[lang] || BUSINESS.secondaryCta?.label || CATEGORIES[Math.min(1, CATEGORIES.length - 1)].name}
             </button>
           </div>
 
@@ -330,8 +486,8 @@ export default function App() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={BUSINESS.searchPlaceholder || "Buscar no cardápio..."}
-              aria-label="Buscar no cardápio"
+              placeholder={lang === 'pt' ? (BUSINESS.searchPlaceholder || ui.searchPlaceholder) : ui.searchPlaceholder}
+              aria-label={ui.searchPlaceholder}
               className="h-11 w-full rounded-xl border border-(--c-border) bg-(--c-surface) pl-10 pr-10 text-base text-(--c-text) placeholder:text-(--c-muted)/80 focus:border-(--c-accent) focus:outline-none"
             />
             {query ? (
@@ -364,7 +520,7 @@ export default function App() {
                       : 'border-transparent text-(--c-muted) hover:text-(--c-text)'
                   }`}
                 >
-                  {s.name}
+                  {s.i18n?.[lang] || s.name}
                 </button>
               ))}
             </nav>
@@ -386,10 +542,10 @@ export default function App() {
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--c-gold)">
                   <Sparkles className="size-3.5" aria-hidden="true" />
-                  Campeões de pedidos
+                  {ui.bestsellers}
                 </p>
                 <h2 id="destaques-heading" className="font-display mt-0.5 text-2xl font-semibold sm:text-3xl">
-                  Destaques da Casa
+                  {ui.featuredTitle}
                 </h2>
               </div>
             </div>
@@ -437,7 +593,7 @@ export default function App() {
                           className="inline-flex min-h-11 items-center gap-1 rounded-full bg-(--c-accent) px-4 text-xs font-bold text-(--c-accent-text) transition-colors hover:bg-(--c-accent-hover)"
                         >
                           <Plus className="size-3.5" aria-hidden="true" />
-                          Pedir
+                          {ui.orderBtn}
                         </button>
                       </div>
                     </div>
@@ -470,7 +626,7 @@ export default function App() {
           <section key={section.id} id={section.id} className="mb-12 scroll-mt-32">
             <div className="mb-5">
               <div className="flex items-center gap-3">
-                <h2 className="font-display text-2xl font-semibold sm:text-3xl">{section.name}</h2>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">{section.i18n?.[lang] || section.name}</h2>
                 <span className="h-px flex-1 bg-(--c-border)" aria-hidden="true" />
                 <Flame className="size-4 text-(--c-accent)" aria-hidden="true" />
               </div>
@@ -533,7 +689,7 @@ export default function App() {
                             className="inline-flex min-h-11 items-center gap-1 rounded-full bg-(--c-accent) px-4 text-xs font-bold text-(--c-accent-text) transition-colors hover:bg-(--c-accent-hover)"
                           >
                             <Plus className="size-3.5" aria-hidden="true" />
-                            Escolher
+                            {ui.chooseBtn}
                           </button>
                         </div>
                       </div>
@@ -553,7 +709,7 @@ export default function App() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--c-gold)">
               <Award className="size-4" aria-hidden="true" />
-              Sobre a casa
+              {ui.aboutTitle}
             </p>
             <p className="font-display mt-1.5 text-lg font-semibold">{BUSINESS.name}</p>
             <ul className="mt-2 space-y-1.5 text-xs text-(--c-muted)">
@@ -569,7 +725,7 @@ export default function App() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--c-gold)">
               <MapPin className="size-4" aria-hidden="true" />
-              Morada &amp; Horário
+              {ui.addressTitle}
             </p>
             <p className="mt-1.5 text-sm font-medium">{BUSINESS.address}</p>
             <p className="mt-1 text-xs text-(--c-muted)">{BUSINESS.hoursText}</p>
@@ -627,7 +783,7 @@ export default function App() {
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingBag className="size-5" aria-hidden="true" />
-              Ver pedido · {count} {count === 1 ? 'item' : 'itens'}
+              {ui.viewOrder} · {count} {count === 1 ? ui.item : ui.items}
             </span>
             <span className="tabular-nums">{formatBRL(subtotal)}</span>
           </button>
@@ -649,6 +805,7 @@ export default function App() {
         <OptionsModal
           key={customizing.id}
           item={customizing}
+          ui={ui}
           upgradeItem={upgradeItem}
           onSwitchToUpgrade={() => upgradeItem && setCustomizing(upgradeItem)}
           onClose={() => setCustomizing(null)}
@@ -664,6 +821,8 @@ export default function App() {
           cart={cart}
           subtotal={subtotal}
           initialTable={initialTable}
+          lang={lang}
+          ui={ui}
           onQuickAddDrink={(drink) => addToCart(drink, 1, drink.quickDetail ? [drink.quickDetail] : [], drink.price)}
           onSetQty={setQty}
           onClear={() => setCart([])}
@@ -756,7 +915,7 @@ function useEscapeKey(onClose) {
   }, [onClose])
 }
 
-function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) {
+function OptionsModal({ item, ui, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) {
   useEscapeKey(onClose)
 
   const [qty, setQty] = useState(1)
@@ -912,12 +1071,12 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-(--c-muted)">
-                Observação (opcional)
+                {ui.obsLabel}
               </span>
               <input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ex.: Sem cebola, massa bem passada..."
+                placeholder={ui.obsPlaceholder}
                 className="h-11 w-full rounded-xl border border-(--c-border) bg-(--c-surface-2) px-3.5 text-sm text-(--c-text) placeholder:text-(--c-muted)/70 focus:border-(--c-accent) focus:outline-none"
               />
             </label>
@@ -951,7 +1110,7 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
             onClick={handleConfirm}
             className="flex min-h-11 flex-1 items-center justify-between rounded-full bg-(--c-accent) px-5 text-sm font-bold text-(--c-accent-text) transition-colors hover:bg-(--c-accent-hover)"
           >
-            <span>Adicionar</span>
+            <span>{ui.addBtn}</span>
             <span className="tabular-nums">{formatBRL(unitPrice * qty)}</span>
           </button>
         </div>
@@ -960,7 +1119,7 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
   )
 }
 
-function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, onClear, onClose }) {
+function CartDrawer({ cart, subtotal, initialTable, lang = 'pt', ui = UI_I18N.pt, onQuickAddDrink, onSetQty, onClear, onClose }) {
   useEscapeKey(onClose)
 
   const [name, setName] = useState('')
@@ -1068,7 +1227,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
         <header className="flex items-center justify-between border-b border-(--c-border) px-5 py-4">
           <div className="flex items-center gap-2">
             <h2 id="cart-drawer-title" className="font-display text-2xl font-semibold">
-              O seu pedido
+              {ui.yourOrder}
             </h2>
             {initialTable ? (
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
@@ -1089,8 +1248,8 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {cart.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="font-display text-xl">O seu pedido está vazio</p>
-              <p className="mt-1 text-xs text-(--c-muted)">Adicione pratos ou bebidas para fazer a sua encomenda.</p>
+              <p className="font-display text-xl">{ui.emptyCart}</p>
+              <p className="mt-1 text-xs text-(--c-muted)">{ui.emptyCartHint}</p>
             </div>
           ) : (
             <ul className="divide-y divide-(--c-border)">
@@ -1169,7 +1328,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
           ) : null}
 
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--c-muted)">Modalidade</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--c-muted)">{ui.orderType}</p>
             <div className={`grid gap-2 ${BUSINESS.orderTypes.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
               {BUSINESS.orderTypes.map((t) => (
                 <button
@@ -1186,7 +1345,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
                       : 'border-(--c-border) bg-(--c-surface-2)'
                   }`}
                 >
-                  {t.label}
+                  {t.i18n?.[lang] || t.label}
                 </button>
               ))}
             </div>
@@ -1201,8 +1360,8 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
                 setErrorField('')
               }
             }}
-            placeholder="Seu nome *"
-            aria-label="Seu nome"
+            placeholder={ui.namePlaceholder}
+            aria-label={ui.namePlaceholder}
             className={`h-11 w-full rounded-xl border bg-(--c-surface-2) px-3.5 text-sm focus:border-(--c-accent) focus:outline-none ${
               errorField === 'name' ? 'border-amber-400 ring-1 ring-amber-400/60' : 'border-(--c-border)'
             }`}
@@ -1237,8 +1396,8 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
                     setErrorField('')
                   }
                 }}
-                placeholder="Morada completa (rua, nº, código postal) *"
-                aria-label="Endereço de entrega"
+                placeholder={ui.addressPlaceholder}
+                aria-label={ui.addressPlaceholder}
                 className={`h-11 w-full rounded-xl border bg-(--c-surface-2) px-3.5 text-sm focus:border-(--c-accent) focus:outline-none ${
                   errorField === 'address' ? 'border-amber-400 ring-1 ring-amber-400/60' : 'border-(--c-border)'
                 }`}
@@ -1252,7 +1411,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
           ) : null}
 
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--c-muted)">Pagamento</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--c-muted)">{ui.payment}</p>
             <div className="flex flex-wrap gap-2">
               {BUSINESS.payments.map((p) => (
                 <button
@@ -1290,8 +1449,8 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
           <input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Observações gerais do pedido (opcional)"
-            aria-label="Observações gerais"
+            placeholder={ui.notesPlaceholder}
+            aria-label={ui.notesPlaceholder}
             className="h-11 w-full rounded-xl border border-(--c-border) bg-(--c-surface-2) px-3.5 text-sm focus:border-(--c-accent) focus:outline-none"
           />
 
@@ -1302,7 +1461,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
               className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-(--c-border) px-3 py-1.5 text-[11px] text-(--c-muted) transition-colors hover:border-(--c-gold) hover:text-(--c-gold)"
             >
               <Wand2 className="size-3.5" aria-hidden="true" />
-              Modo demo: preencher teste
+              {ui.fillTest}
             </button>
 
             {cart.length > 0 ? (
@@ -1311,7 +1470,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
                 onClick={onClear}
                 className="text-xs text-(--c-muted) underline hover:text-(--c-text)"
               >
-                Limpar pedido
+                {ui.clearCart}
               </button>
             ) : null}
           </div>
@@ -1362,7 +1521,7 @@ function CartDrawer({ cart, subtotal, initialTable, onQuickAddDrink, onSetQty, o
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-(--c-accent) px-5 text-sm font-bold text-(--c-accent-text) transition-colors hover:bg-(--c-accent-hover)"
           >
             <MessageCircle className="size-5" aria-hidden="true" />
-            Enviar pedido pelo WhatsApp
+            {ui.sendWa}
           </a>
         </footer>
       </div>
