@@ -762,14 +762,18 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
   const [qty, setQty] = useState(1)
   const [note, setNote] = useState('')
   const [picked, setPicked] = useState(() =>
-    Object.fromEntries((item.options ?? []).map((g) => [g.id, g.defaults ?? []])),
+    Object.fromEntries(
+      (item.options ?? []).map((g) => [g.id, g.defaults ?? (g.default != null ? [g.default] : [])]),
+    ),
   )
 
   const toggle = (g, idx) => {
     setPicked((prev) => {
       const cur = prev[g.id] ?? []
       if (g.type === 'single') return { ...prev, [g.id]: [idx] }
-      return { ...prev, [g.id]: cur.includes(idx) ? cur.filter((x) => x !== idx) : [...cur, idx] }
+      if (cur.includes(idx)) return { ...prev, [g.id]: cur.filter((x) => x !== idx) }
+      if (g.max && cur.length >= g.max) return prev
+      return { ...prev, [g.id]: [...cur, idx] }
     })
   }
 
@@ -778,9 +782,8 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
     for (const g of item.options ?? []) {
       for (const idx of picked[g.id] ?? []) {
         const choice = g.choices[idx]
-        if (choice && typeof choice === 'object' && choice.delta) {
-          sum += choice.delta
-        }
+        const d = choice && typeof choice === 'object' ? (choice.delta ?? choice.price ?? 0) : 0
+        if (d) sum += d
       }
     }
     return sum
@@ -793,8 +796,8 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
       const labels = (picked[g.id] ?? []).map((i) => {
         const c = g.choices[i]
         if (typeof c === 'string') return c
-        const prefix = c.label.startsWith('+') ? c.label : `+ ${c.label}`
-        return c.delta ? `${prefix} (+${formatBRL(c.delta)})` : c.label
+        const d = c.delta ?? c.price ?? 0
+        return d ? `${c.label} (+${formatBRL(d)})` : c.label
       })
       return labels.length ? [labels.join(', ')] : []
     })
@@ -842,7 +845,7 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
               {item.name}
             </h3>
             <span className="font-display shrink-0 text-xl font-bold tabular-nums text-(--c-gold)">
-              {formatBRL(item.price)}
+              {formatBRL(unitPrice)}
             </span>
           </div>
           <p className="mt-1 text-sm leading-relaxed text-(--c-muted)">{item.desc}</p>
@@ -880,7 +883,7 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
                 <div className="flex flex-wrap gap-2">
                   {g.choices.map((rawChoice, idx) => {
                     const label = typeof rawChoice === 'string' ? rawChoice : rawChoice.label
-                    const delta = typeof rawChoice === 'object' ? rawChoice.delta : 0
+                    const delta = typeof rawChoice === 'object' ? (rawChoice.delta ?? rawChoice.price ?? 0) : 0
                     const on = (picked[g.id] ?? []).includes(idx)
                     return (
                       <button
@@ -914,7 +917,7 @@ function OptionsModal({ item, upgradeItem, onSwitchToUpgrade, onClose, onAdd }) 
               <input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ex.: Sem cebola, caprichar na farofa..."
+                placeholder="Ex.: Sem cebola, massa bem passada..."
                 className="h-11 w-full rounded-xl border border-(--c-border) bg-(--c-surface-2) px-3.5 text-sm text-(--c-text) placeholder:text-(--c-muted)/70 focus:border-(--c-accent) focus:outline-none"
               />
             </label>
